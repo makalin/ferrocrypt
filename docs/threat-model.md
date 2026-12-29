@@ -32,8 +32,10 @@ memory on the machine where `fcrypt` runs.
 - The origin of an encrypted file: anyone with the key can create one. Use
   signatures to establish who made it.
 - Recovery of deleted plaintext. Decryption writes plaintext to a temporary file
-  in the destination directory. It is deleted on failure, but not wiped, and
-  Ctrl-C, a crash or power loss can leave a `.fcrypt-*.tmp` file behind.
+  in the destination directory. It is deleted on failure and when `fcrypt` is
+  interrupted (Ctrl-C; on Unix also SIGTERM and SIGHUP), but not wiped. A crash,
+  a forced kill, power loss, or an interruption while one of those signals is
+  ignored, as under `nohup`, can leave a `.fcrypt-*.tmp` file behind.
 - Side channels beyond what the upstream crates provide. None were measured.
 
 ## Known limitations

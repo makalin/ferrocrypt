@@ -22,7 +22,7 @@ pub use encrypt::{EncryptOptions, encrypt_file, encrypt_stream};
 pub use errors::Error;
 pub use format::{CHUNK_LEN, FileInfo, Header, KeySource, MAX_METADATA_LEN};
 pub use keyfile::{is_exposed, read_text_file, write_public_file, write_secret_file};
-pub use output::is_same_file;
+pub use output::{is_same_file, remove_temporary_files_and_exit};
 
 use ferrocrypt_core::{Password, SecretKey};
 
