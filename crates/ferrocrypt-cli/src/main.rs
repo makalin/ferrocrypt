@@ -6,7 +6,8 @@ use ferrocrypt_core::{
 };
 use ferrocrypt_file::{
     Credential, EncryptOptions, KeySource, Overwrite, decrypt_file, encrypt_file, inspect_file,
-    is_exposed, is_same_file, read_text_file, write_public_file, write_secret_file,
+    is_exposed, is_same_file, read_text_file, remove_temporary_files_and_exit, write_public_file,
+    write_secret_file,
 };
 use std::{
     error::Error,
@@ -202,11 +203,29 @@ impl CredentialArgs {
 }
 
 fn main() -> ExitCode {
-    match run(Cli::parse().command) {
+    let cli = Cli::parse();
+    clean_up_when_interrupted();
+    match run(cli.command) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("fcrypt: error: {e}");
             ExitCode::FAILURE
+        }
+    }
+}
+
+/// Exit code after an interruption: what shells report for Ctrl-C.
+const INTERRUPTED: i32 = 130;
+
+/// On Ctrl-C, and on Unix also SIGTERM and SIGHUP, removes partial output
+/// before exiting. The handler runs on its own thread, not in signal context.
+fn clean_up_when_interrupted() {
+    match ctrlc::try_set_handler(|| remove_temporary_files_and_exit(INTERRUPTED)) {
+        // `MultipleHandlers`: a signal is being ignored, as under `nohup`.
+        // Taking it over would let it stop us, so leave all of them alone.
+        Ok(()) | Err(ctrlc::Error::MultipleHandlers) => {}
+        Err(e) => {
+            eprintln!("fcrypt: warning: partial output will not be removed if interrupted: {e}")
         }
     }
 }

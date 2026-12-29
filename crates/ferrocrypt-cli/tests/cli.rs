@@ -213,3 +213,54 @@ fn usage_errors_exit_with_2() {
         assert_eq!(e.run(args, "").0, 2, "fcrypt {args}");
     }
 }
+
+/// Interrupts a decryption after it has written some plaintext.
+#[cfg(unix)]
+#[test]
+fn interrupted_decryption_leaves_nothing_behind() {
+    use std::{
+        process::Command,
+        time::{Duration, Instant},
+    };
+
+    let e = Env::new();
+    e.ok("keygen symmetric --out k", "");
+    // Large enough to still be decrypting when the signal arrives.
+    let big = fs::File::create(e.0.path().join("big")).unwrap();
+    big.set_len(512 << 20).unwrap();
+    e.ok("encrypt big --out sealed --key-file k", "");
+    fs::remove_file(e.0.path().join("big")).unwrap();
+    let names = || -> Vec<_> {
+        let mut v: Vec<_> = fs::read_dir(e.0.path())
+            .unwrap()
+            .map(|f| f.unwrap().file_name().into_string().unwrap())
+            .collect();
+        v.sort();
+        v
+    };
+    let before = names();
+
+    for signal in ["-INT", "-TERM", "-HUP"] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_fcrypt"))
+            .current_dir(e.0.path())
+            .args(["decrypt", "sealed", "--out", "opened", "--key-file", "k"])
+            .spawn()
+            .unwrap();
+        let start = Instant::now();
+        let partial = || {
+            fs::read_dir(e.0.path()).unwrap().flatten().any(|f| {
+                f.file_name().to_string_lossy().ends_with(".tmp")
+                    && f.metadata().is_ok_and(|m| m.len() > 0)
+            })
+        };
+        while !partial() {
+            assert!(start.elapsed() < Duration::from_secs(60), "no output");
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        let pid = child.id().to_string();
+        let kill = Command::new("kill").args([signal, &pid]).status();
+        assert!(kill.unwrap().success());
+        assert_eq!(child.wait().unwrap().code(), Some(130), "{signal}");
+        assert_eq!(names(), before, "{signal}");
+    }
+}

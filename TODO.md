@@ -2,9 +2,8 @@
 
 ## Before the first release
 
-- [ ] Get CI green on Linux, macOS and Rust 1.88. None has been run yet.
-- [ ] Remove the temporary file on Ctrl-C and SIGTERM. An interrupted `decrypt`
-      currently leaves partial plaintext in a `.fcrypt-*.tmp` file.
+- [x] Get CI green on Linux, macOS and Rust 1.88.
+- [x] Remove the temporary file on Ctrl-C and SIGTERM.
 - [ ] Fuzz each target for hours, not the 60 seconds CI spends, and keep the
       corpus.
 - [ ] Freeze FCR1. Until then, warn that v0.x files may need re-encrypting.
