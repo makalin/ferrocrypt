@@ -1,0 +1,44 @@
+[package]
+name = "ferrocrypt-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+ferrocrypt-core = { path = "../crates/ferrocrypt-core" }
+ferrocrypt-file = { path = "../crates/ferrocrypt-file" }
+zeroize = "1.9.2"
+
+[[bin]]
+name = "fcr1_decrypt"
+path = "fuzz_targets/fcr1_decrypt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fcr1_tamper"
+path = "fuzz_targets/fcr1_tamper.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sealed_box"
+path = "fuzz_targets/sealed_box.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "key_files"
+path = "fuzz_targets/key_files.rs"
+test = false
+doc = false
+bench = false

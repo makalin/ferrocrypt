@@ -1,0 +1,27 @@
+[package]
+name = "ferrocrypt-core"
+description = "Typed, misuse-resistant cryptographic building blocks for FerroCrypt"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+argon2 = { version = "0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+base16ct = { version = "1.0.0", features = ["alloc"] }
+blake3 = "1.8.9"
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc", "zeroize"] }
+ed25519-dalek = "3.0.0"
+getrandom = "0.4.4"
+hkdf = "0.13.0"
+sha2 = { version = "0.11.3", features = ["zeroize"] }
+subtle = "2.6.1"
+x25519-dalek = { version = "3.0.0", features = ["static_secrets"] }
+zeroize = "1.9.2"
+
+[dev-dependencies]
+proptest = "1.12.0"

@@ -1,0 +1,36 @@
+[workspace]
+resolver = "3"
+members = ["crates/ferrocrypt-core", "crates/ferrocrypt-file", "crates/ferrocrypt-cli"]
+exclude = ["fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "Apache-2.0"
+repository = "https://github.com/makalin/ferrocrypt"
+
+[workspace.dependencies]
+ferrocrypt-core = { path = "crates/ferrocrypt-core", version = "0.1.0" }
+ferrocrypt-file = { path = "crates/ferrocrypt-file", version = "0.1.0" }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unused_must_use = "deny"
+
+# Argon2 and the ciphers are unusably slow unoptimised; optimise dependencies
+# even in dev/test builds while keeping our own code debuggable.
+[profile.dev.package."*"]
+opt-level = 3
+
+# The primitives are generic and get monomorphised into our crates, so those
+# need some optimisation as well.
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+overflow-checks = true
